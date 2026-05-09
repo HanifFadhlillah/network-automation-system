@@ -1,0 +1,3 @@
+ntp server 1.1.1.1
+ntp server 8.8.8.8
+clock timezone WIB 7

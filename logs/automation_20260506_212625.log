@@ -1,0 +1,16 @@
+[2026-05-06 21:26:25] [INFO    ] [NetAuto_20260506_212625] Sesi dimulai | Command: status
+[2026-05-06 21:26:25] [INFO    ] [NetAuto_20260506_212625] Inventory dimuat: 5 perangkat dari C:\Users\Hanif\Downloads\files\inventory.yaml
+[2026-05-06 21:26:25] [INFO    ] [NetAuto_20260506_212625] ────────────────────────────────────────────────────────────
+[2026-05-06 21:26:25] [INFO    ] [NetAuto_20260506_212625]   PENGECEKAN STATUS PERANGKAT
+[2026-05-06 21:26:25] [INFO    ] [NetAuto_20260506_212625] ────────────────────────────────────────────────────────────
+[2026-05-06 21:26:25] [INFO    ] [NetAuto_20260506_212625] [R1-Core] Menghubungkan ke 192.168.1.1...
+[2026-05-06 21:26:28] [ERROR   ] [NetAuto_20260506_212625] [R1-Core] ✗ Koneksi SSH gagal: Timeout - perangkat tidak merespons dalam waktu yang ditentukan
+[2026-05-06 21:26:28] [INFO    ] [NetAuto_20260506_212625] [R2-Distribution] Menghubungkan ke 192.168.1.2...
+[2026-05-06 21:26:38] [ERROR   ] [NetAuto_20260506_212625] [R2-Distribution] ✗ Koneksi SSH gagal: Timeout - perangkat tidak merespons dalam waktu yang ditentukan
+[2026-05-06 21:26:38] [INFO    ] [NetAuto_20260506_212625] [SW1-Access] Menghubungkan ke 192.168.1.10...
+[2026-05-06 21:26:48] [ERROR   ] [NetAuto_20260506_212625] [SW1-Access] ✗ Koneksi SSH gagal: Timeout - perangkat tidak merespons dalam waktu yang ditentukan
+[2026-05-06 21:26:48] [INFO    ] [NetAuto_20260506_212625] [SW2-Access] Menghubungkan ke 192.168.1.11...
+[2026-05-06 21:26:52] [ERROR   ] [NetAuto_20260506_212625] [SW2-Access] ✗ Koneksi SSH gagal: Timeout - perangkat tidak merespons dalam waktu yang ditentukan
+[2026-05-06 21:26:52] [INFO    ] [NetAuto_20260506_212625] [R3-Branch] Menghubungkan ke 10.0.0.1...
+[2026-05-06 21:27:02] [ERROR   ] [NetAuto_20260506_212625] [R3-Branch] ✗ Koneksi SSH gagal: Timeout - perangkat tidak merespons dalam waktu yang ditentukan
+[2026-05-06 21:27:02] [INFO    ] [NetAuto_20260506_212625] Sesi selesai | Log: C:\Users\Hanif\Downloads\files\logs\automation_20260506_212625.log

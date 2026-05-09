@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Network Automation System — Portfolio Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #1f2937;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --text3: #6e7681;
+    --green: #3fb950;
+    --green-dim: rgba(63,185,80,0.12);
+    --blue: #58a6ff;
+    --blue-dim: rgba(88,166,255,0.12);
+    --orange: #f0883e;
+    --orange-dim: rgba(240,136,62,0.12);
+    --red: #f85149;
+    --red-dim: rgba(248,81,73,0.12);
+    --purple: #bc8cff;
+    --purple-dim: rgba(188,140,255,0.12);
+    --cyan: #39d0d8;
+    --cyan-dim: rgba(57,208,216,0.12);
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    min-height: 100vh;
+  }
+
+  /* ─── TOP NAV ─── */
+  nav {
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .brand-icon {
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, #1a7f37, #3fb950);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .nav-tabs {
+    display: flex;
+    gap: 0;
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .nav-tab {
+    background: none;
+    border: none;
+    color: var(--text2);
+    font-family: var(--sans);
+    font-size: 13px;
+    padding: 6px 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+    border-right: 1px solid var(--border2);
+  }
+  .nav-tab:last-child { border-right: none; }
+  .nav-tab:hover { background: var(--bg3); color: var(--text); }
+  .nav-tab.active { background: var(--bg3); color: var(--green); font-weight: 500; }
+  .nav-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--green);
+    font-family: var(--mono);
+  }
+  .pulse {
+    width: 8px; height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.7); }
+  }
+
+  /* ─── LAYOUT ─── */
+  .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+  /* ─── SECTION TOGGLE ─── */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ─── STAT GRID ─── */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    transition: border-color 0.2s;
+  }
+  .stat-card:hover { border-color: var(--border2); }
+  .stat-label {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+    font-family: var(--mono);
+  }
+  .stat-value {
+    font-size: 28px;
+    font-weight: 600;
+    font-family: var(--mono);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-sub {
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  /* ─── CARD ─── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    font-family: var(--mono);
+  }
+
+  /* ─── DEVICE TABLE ─── */
+  .device-table { width: 100%; border-collapse: collapse; }
+  .device-table th {
+    text-align: left;
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-family: var(--mono);
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 500;
+  }
+  .device-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    vertical-align: middle;
+  }
+  .device-table tr:last-child td { border-bottom: none; }
+  .device-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* ─── BADGES ─── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-family: var(--mono);
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-weight: 500;
+  }
+  .badge-green { background: var(--green-dim); color: var(--green); }
+  .badge-red   { background: var(--red-dim);   color: var(--red); }
+  .badge-blue  { background: var(--blue-dim);  color: var(--blue); }
+  .badge-orange{ background: var(--orange-dim);color: var(--orange); }
+  .badge-purple{ background: var(--purple-dim);color: var(--purple); }
+  .badge-cyan  { background: var(--cyan-dim);  color: var(--cyan); }
+
+  /* ─── TAG ─── */
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-family: var(--mono);
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border2);
+    color: var(--text3);
+    margin-right: 4px;
+  }
+
+  /* ─── TERMINAL ─── */
+  .terminal {
+    background: #010409;
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .terminal-bar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .terminal-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+  }
+  .terminal-title {
+    margin-left: 8px;
+    font-size: 12px;
+    color: var(--text3);
+    font-family: var(--mono);
+    flex: 1;
+  }
+  .terminal-body {
+    padding: 20px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.8;
+    color: #c9d1d9;
+    min-height: 180px;
+    overflow-y: auto;
+    max-height: 320px;
+  }
+  .terminal-body .prompt { color: var(--green); }
+  .terminal-body .cmd    { color: var(--text); }
+  .terminal-body .ok     { color: var(--green); }
+  .terminal-body .err    { color: var(--red); }
+  .terminal-body .info   { color: var(--blue); }
+  .terminal-body .warn   { color: var(--orange); }
+  .terminal-body .dim    { color: var(--text3); }
+  .terminal-body .section-hdr { color: var(--purple); }
+
+  /* ─── PROGRESS BAR ─── */
+  .progress-wrap { margin-bottom: 12px; }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    font-size: 12px;
+  }
+  .progress-bar {
+    height: 6px;
+    background: var(--bg3);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1s ease;
+  }
+
+  /* ─── TIMELINE ─── */
+  .timeline { padding: 0; list-style: none; }
+  .timeline-item {
+    display: flex;
+    gap: 14px;
+    padding-bottom: 16px;
+    position: relative;
+  }
+  .timeline-item:last-child { padding-bottom: 0; }
+  .timeline-line {
+    width: 1px;
+    background: var(--border);
+    position: absolute;
+    left: 7px;
+    top: 16px;
+    bottom: 0;
+  }
+  .timeline-dot {
+    width: 15px; height: 15px;
+    border-radius: 50%;
+    border: 2px solid;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .timeline-content { flex: 1; }
+  .timeline-time {
+    font-size: 11px;
+    color: var(--text3);
+    font-family: var(--mono);
+  }
+  .timeline-text { font-size: 13px; color: var(--text2); margin-top: 2px; }
+
+  /* ─── ACTION BUTTONS ─── */
+  .btn-row { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .btn {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 8px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { border-color: var(--green); color: var(--green); }
+  .btn.running {
+    color: var(--orange);
+    border-color: var(--orange);
+    animation: borderPulse 1.5s ease-in-out infinite;
+  }
+  @keyframes borderPulse {
+    0%, 100% { border-color: var(--orange); }
+    50% { border-color: rgba(240,136,62,0.3); }
+  }
+
+  /* ─── GRID 2 COL ─── */
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  /* ─── FILE TREE ─── */
+  .file-tree {
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 2;
+    color: var(--text2);
+  }
+  .file-tree .dir  { color: var(--blue); }
+  .file-tree .file { color: var(--text2); }
+  .file-tree .py   { color: var(--green); }
+  .file-tree .yaml { color: var(--orange); }
+  .file-tree .txt  { color: var(--text3); }
+  .file-tree .note { color: var(--text3); font-size: 11px; margin-left: 4px; }
+  .indent1 { padding-left: 16px; }
+  .indent2 { padding-left: 32px; }
+  .indent3 { padding-left: 48px; }
+
+  /* ─── ARCH DIAGRAM ─── */
+  .arch-diagram {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin: 16px 0;
+  }
+  .arch-box {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+  .arch-icon { font-size: 20px; margin-bottom: 6px; }
+  .arch-name {
+    font-size: 10px;
+    font-family: var(--mono);
+    color: var(--text2);
+    line-height: 1.3;
+  }
+  .arch-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: var(--border2);
+  }
+
+  /* responsive */
+  @media (max-width: 768px) {
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .grid2 { grid-template-columns: 1fr; }
+    .arch-diagram { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="brand-icon">⚡</div>
+    NetAuto<span style="color:var(--text3)">/</span>System
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showTab('dashboard')">Dashboard</button>
+    <button class="nav-tab" onclick="showTab('devices')">Perangkat</button>
+    <button class="nav-tab" onclick="showTab('terminal')">Terminal</button>
+    <button class="nav-tab" onclick="showTab('struktur')">Struktur</button>
+  </div>
+  <div class="nav-status">
+    <div class="pulse"></div>
+    system online
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════
+     DASHBOARD TAB
+══════════════════════════════════════════════════════ -->
+<div id="tab-dashboard" class="section active">
+<div class="container">
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-label">Total Perangkat</div>
+      <div class="stat-value" style="color:var(--blue)">5</div>
+      <div class="stat-sub">Router &amp; Switch</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Status Online</div>
+      <div class="stat-value" style="color:var(--green)">4</div>
+      <div class="stat-sub">1 device offline</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Backup</div>
+      <div class="stat-value" style="color:var(--purple)">12</div>
+      <div class="stat-sub">Hari ini: 4 file</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Last Push</div>
+      <div class="stat-value" style="color:var(--orange)">6</div>
+      <div class="stat-sub">perintah dikirim</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Status Perangkat</span>
+        <span class="badge badge-green">● live</span>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span style="color:var(--text2)">R1-Core</span>
+          <span class="badge badge-green">Online</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:100%;background:var(--green)"></div></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span style="color:var(--text2)">R2-Distribution</span>
+          <span class="badge badge-green">Online</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:100%;background:var(--green)"></div></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span style="color:var(--text2)">SW1-Access</span>
+          <span class="badge badge-green">Online</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:100%;background:var(--green)"></div></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span style="color:var(--text2)">SW2-Access</span>
+          <span class="badge badge-green">Online</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:100%;background:var(--green)"></div></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span style="color:var(--text2)">R3-Branch</span>
+          <span class="badge badge-red">Offline</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:15%;background:var(--red)"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Aktivitas Terbaru</span>
+      </div>
+      <ul class="timeline">
+        <li class="timeline-item">
+          <div class="timeline-line"></div>
+          <div class="timeline-dot" style="border-color:var(--green);background:var(--green-dim)"></div>
+          <div class="timeline-content">
+            <div class="timeline-time">09:15:22</div>
+            <div class="timeline-text">Backup R1-Core berhasil → <span style="color:var(--text3);font-family:var(--mono);font-size:11px">1,823 bytes</span></div>
+          </div>
+        </li>
+        <li class="timeline-item">
+          <div class="timeline-line"></div>
+          <div class="timeline-dot" style="border-color:var(--green);background:var(--green-dim)"></div>
+          <div class="timeline-content">
+            <div class="timeline-time">09:15:28</div>
+            <div class="timeline-text">Backup SW1-Access berhasil → <span style="color:var(--text3);font-family:var(--mono);font-size:11px">1,205 bytes</span></div>
+          </div>
+        </li>
+        <li class="timeline-item">
+          <div class="timeline-line"></div>
+          <div class="timeline-dot" style="border-color:var(--orange);background:var(--orange-dim)"></div>
+          <div class="timeline-content">
+            <div class="timeline-time">09:15:34</div>
+            <div class="timeline-text">Push NTP config ke 4 perangkat <span class="badge badge-green" style="font-size:10px">4/4 OK</span></div>
+          </div>
+        </li>
+        <li class="timeline-item">
+          <div class="timeline-dot" style="border-color:var(--red);background:var(--red-dim)"></div>
+          <div class="timeline-content">
+            <div class="timeline-time">09:15:41</div>
+            <div class="timeline-text">R3-Branch — Koneksi gagal: Timeout</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Architecture overview -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Arsitektur Sistem</span>
+    </div>
+    <div class="arch-diagram">
+      <div class="arch-box" style="border-color:var(--blue);background:var(--blue-dim)">
+        <div class="arch-icon">📋</div>
+        <div class="arch-name" style="color:var(--blue)">Inventory<br>Module</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box" style="border-color:var(--purple);background:var(--purple-dim)">
+        <div class="arch-icon">🔗</div>
+        <div class="arch-name" style="color:var(--purple)">Connection<br>Module</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box" style="border-color:var(--green);background:var(--green-dim)">
+        <div class="arch-icon">⚙️</div>
+        <div class="arch-name" style="color:var(--green)">Automation<br>Script</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:4px;justify-content:center">
+      <div class="arch-box" style="border-color:var(--orange);background:var(--orange-dim);flex:1">
+        <div class="arch-icon">💾</div>
+        <div class="arch-name" style="color:var(--orange)">Storage Module<br><span style="opacity:0.7">Simpan backup</span></div>
+      </div>
+      <div class="arch-box" style="border-color:var(--cyan);background:var(--cyan-dim);flex:1">
+        <div class="arch-icon">📝</div>
+        <div class="arch-name" style="color:var(--cyan)">Logging Module<br><span style="opacity:0.7">Catat aktivitas</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     DEVICES TAB
+══════════════════════════════════════════════════════ -->
+<div id="tab-devices" class="section">
+<div class="container">
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Inventory Perangkat — inventory.yaml</span>
+      <span class="badge badge-blue">5 devices</span>
+    </div>
+    <table class="device-table">
+      <thead>
+        <tr>
+          <th>Nama</th>
+          <th>Host / IP</th>
+          <th>Role</th>
+          <th>Lokasi</th>
+          <th>Tags</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="font-family:var(--mono);color:var(--text)">R1-Core</td>
+          <td style="font-family:var(--mono);color:var(--text2)">192.168.1.1</td>
+          <td><span class="badge badge-purple">core-router</span></td>
+          <td style="color:var(--text2)">Jakarta – DC A</td>
+          <td><span class="tag">core</span><span class="tag">production</span></td>
+          <td><span class="badge badge-green">● Online</span></td>
+        </tr>
+        <tr>
+          <td style="font-family:var(--mono);color:var(--text)">R2-Distribution</td>
+          <td style="font-family:var(--mono);color:var(--text2)">192.168.1.2</td>
+          <td><span class="badge badge-blue">dist-router</span></td>
+          <td style="color:var(--text2)">Jakarta – DC A</td>
+          <td><span class="tag">distribution</span><span class="tag">production</span></td>
+          <td><span class="badge badge-green">● Online</span></td>
+        </tr>
+        <tr>
+          <td style="font-family:var(--mono);color:var(--text)">SW1-Access</td>
+          <td style="font-family:var(--mono);color:var(--text2)">192.168.1.10</td>
+          <td><span class="badge badge-cyan">access-switch</span></td>
+          <td style="color:var(--text2)">Jakarta – Gd.B Lt.2</td>
+          <td><span class="tag">access</span><span class="tag">production</span></td>
+          <td><span class="badge badge-green">● Online</span></td>
+        </tr>
+        <tr>
+          <td style="font-family:var(--mono);color:var(--text)">SW2-Access</td>
+          <td style="font-family:var(--mono);color:var(--text2)">192.168.1.11</td>
+          <td><span class="badge badge-cyan">access-switch</span></td>
+          <td style="color:var(--text2)">Jakarta – Gd.B Lt.3</td>
+          <td><span class="tag">access</span><span class="tag">production</span></td>
+          <td><span class="badge badge-green">● Online</span></td>
+        </tr>
+        <tr>
+          <td style="font-family:var(--mono);color:var(--text)">R3-Branch</td>
+          <td style="font-family:var(--mono);color:var(--text2)">10.0.0.1</td>
+          <td><span class="badge badge-orange">branch-router</span></td>
+          <td style="color:var(--text2)">Bandung – Cabang</td>
+          <td><span class="tag">branch</span><span class="tag">production</span></td>
+          <td><span class="badge badge-red">✗ Offline</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-header"><span class="card-title">Distribusi Role</span></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div>
+          <div class="progress-label"><span style="color:var(--text2)">access-switch</span><span style="color:var(--text3)">2 device</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:40%;background:var(--cyan)"></div></div>
+        </div>
+        <div>
+          <div class="progress-label"><span style="color:var(--text2)">core-router</span><span style="color:var(--text3)">1 device</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:20%;background:var(--purple)"></div></div>
+        </div>
+        <div>
+          <div class="progress-label"><span style="color:var(--text2)">dist-router</span><span style="color:var(--text3)">1 device</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:20%;background:var(--blue)"></div></div>
+        </div>
+        <div>
+          <div class="progress-label"><span style="color:var(--text2)">branch-router</span><span style="color:var(--text3)">1 device</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:20%;background:var(--orange)"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Fitur Sistem</span></div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:10px;padding:8px;background:var(--green-dim);border-radius:7px;border:1px solid rgba(63,185,80,0.2)">
+          <span style="color:var(--green)">✓</span>
+          <span style="font-size:13px">Multi-Device Management</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:8px;background:var(--green-dim);border-radius:7px;border:1px solid rgba(63,185,80,0.2)">
+          <span style="color:var(--green)">✓</span>
+          <span style="font-size:13px">Backup Konfigurasi Otomatis</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:8px;background:var(--green-dim);border-radius:7px;border:1px solid rgba(63,185,80,0.2)">
+          <span style="color:var(--green)">✓</span>
+          <span style="font-size:13px">Push Konfigurasi Massal</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:8px;background:var(--green-dim);border-radius:7px;border:1px solid rgba(63,185,80,0.2)">
+          <span style="color:var(--green)">✓</span>
+          <span style="font-size:13px">Logging Aktivitas</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:8px;background:var(--green-dim);border-radius:7px;border:1px solid rgba(63,185,80,0.2)">
+          <span style="color:var(--green)">✓</span>
+          <span style="font-size:13px">Error Handling Komprehensif</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     TERMINAL TAB
+══════════════════════════════════════════════════════ -->
+<div id="tab-terminal" class="section">
+<div class="container">
+
+  <div class="btn-row">
+    <button class="btn" id="btn-backup" onclick="runDemo('backup')">▶ python main.py backup</button>
+    <button class="btn" id="btn-status" onclick="runDemo('status')">▶ python main.py status</button>
+    <button class="btn" id="btn-push" onclick="runDemo('push')">▶ python main.py push --template ntp.txt</button>
+    <button class="btn" id="btn-demo" onclick="runDemo('demo')">▶ python demo.py</button>
+  </div>
+
+  <div class="terminal">
+    <div class="terminal-bar">
+      <div class="terminal-dot" style="background:#ff5f56"></div>
+      <div class="terminal-dot" style="background:#ffbd2e"></div>
+      <div class="terminal-dot" style="background:#27c93f"></div>
+      <span class="terminal-title" id="terminal-title">bash — network-automation/</span>
+    </div>
+    <div class="terminal-body" id="terminal-output">
+      <span class="dim">Pilih perintah di atas untuk simulasi eksekusi...</span><br>
+      <span class="dim">─────────────────────────────────────────────────</span><br>
+      <span class="prompt">user@netauto:~/network-automation$</span> <span class="cmd">_</span>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     STRUKTUR TAB
+══════════════════════════════════════════════════════ -->
+<div id="tab-struktur" class="section">
+<div class="container">
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-header"><span class="card-title">Struktur File Proyek</span></div>
+      <div class="file-tree">
+        <div><span class="dir">📁 network-automation/</span></div>
+        <div class="indent1"><span class="py">📄 main.py</span> <span class="note">← entry point CLI</span></div>
+        <div class="indent1"><span class="py">📄 demo.py</span> <span class="note">← simulasi demo</span></div>
+        <div class="indent1"><span class="yaml">📄 inventory.yaml</span> <span class="note">← data perangkat</span></div>
+        <div class="indent1"><span class="txt">📄 requirements.txt</span></div>
+        <div class="indent1"><span class="txt">📄 README.md</span></div>
+        <div class="indent1"><span class="dir">📁 modules/</span></div>
+        <div class="indent2"><span class="py">📄 __init__.py</span></div>
+        <div class="indent2"><span class="py">📄 inventory.py</span></div>
+        <div class="indent2"><span class="py">📄 logger.py</span></div>
+        <div class="indent2"><span class="py">📄 connection.py</span></div>
+        <div class="indent2"><span class="py">📄 backup.py</span></div>
+        <div class="indent2"><span class="py">📄 push_config.py</span></div>
+        <div class="indent1"><span class="dir">📁 configs/</span></div>
+        <div class="indent2"><span class="txt">📄 ntp.txt</span></div>
+        <div class="indent2"><span class="txt">📄 syslog.txt</span></div>
+        <div class="indent1"><span class="dir">📁 backups/</span> <span class="note">← auto-generated</span></div>
+        <div class="indent2"><span class="dir">📁 2025-01-15/</span></div>
+        <div class="indent3"><span class="txt">📄 R1-Core_090005.txt</span></div>
+        <div class="indent1"><span class="dir">📁 logs/</span> <span class="note">← auto-generated</span></div>
+        <div class="indent2"><span class="txt">📄 automation_*.log</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="card-title">Tech Stack</span></div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg3);border-radius:7px">
+          <span style="font-family:var(--mono);color:var(--green)">Python 3.x</span>
+          <span style="font-size:11px;color:var(--text3)">Bahasa utama</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg3);border-radius:7px">
+          <span style="font-family:var(--mono);color:var(--blue)">Netmiko ≥4.3</span>
+          <span style="font-size:11px;color:var(--text3)">SSH ke network devices</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg3);border-radius:7px">
+          <span style="font-family:var(--mono);color:var(--purple)">Paramiko ≥3.4</span>
+          <span style="font-size:11px;color:var(--text3)">SSH protocol layer</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg3);border-radius:7px">
+          <span style="font-family:var(--mono);color:var(--orange)">PyYAML ≥6.0</span>
+          <span style="font-size:11px;color:var(--text3)">Parse inventory file</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg3);border-radius:7px">
+          <span style="font-family:var(--mono);color:var(--cyan)">GNS3 / Packet Tracer</span>
+          <span style="font-size:11px;color:var(--text3)">Simulasi perangkat</span>
+        </div>
+        <div style="margin-top:4px;padding:10px;background:var(--blue-dim);border-radius:7px;border:1px solid rgba(88,166,255,0.2)">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Target Karir</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <span class="badge badge-blue">Network Engineer</span>
+            <span class="badge badge-purple">DevOps Engineer</span>
+            <span class="badge badge-cyan">Sys Admin</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="card-title">Cara Setup &amp; Menjalankan</span></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:14px;align-items:flex-start">
+        <span style="background:var(--blue-dim);color:var(--blue);font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:5px;flex-shrink:0">01</span>
+        <div>
+          <div style="font-size:13px;font-weight:500;margin-bottom:4px">Clone &amp; masuk ke direktori</div>
+          <div style="font-family:var(--mono);font-size:12px;color:var(--green);background:#010409;padding:8px 12px;border-radius:6px">cd network-automation</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:14px;align-items:flex-start">
+        <span style="background:var(--purple-dim);color:var(--purple);font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:5px;flex-shrink:0">02</span>
+        <div>
+          <div style="font-size:13px;font-weight:500;margin-bottom:4px">Buat virtual environment &amp; install dependencies</div>
+          <div style="font-family:var(--mono);font-size:12px;color:var(--green);background:#010409;padding:8px 12px;border-radius:6px">python -m venv venv &amp;&amp; pip install -r requirements.txt</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:14px;align-items:flex-start">
+        <span style="background:var(--orange-dim);color:var(--orange);font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:5px;flex-shrink:0">03</span>
+        <div>
+          <div style="font-size:13px;font-weight:500;margin-bottom:4px">Edit inventory.yaml dengan data perangkat Anda</div>
+          <div style="font-size:12px;color:var(--text2)">Sesuaikan IP, username, password dari GNS3 atau Packet Tracer</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:14px;align-items:flex-start">
+        <span style="background:var(--green-dim);color:var(--green);font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:5px;flex-shrink:0">04</span>
+        <div>
+          <div style="font-size:13px;font-weight:500;margin-bottom:4px">Jalankan demo atau command langsung</div>
+          <div style="font-family:var(--mono);font-size:12px;color:var(--green);background:#010409;padding:8px 12px;border-radius:6px">python demo.py &nbsp;&nbsp;&nbsp;# simulasi tanpa device nyata<br>python main.py backup &nbsp;&nbsp;&nbsp;# backup semua perangkat</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+function showTab(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+const DEMOS = {
+  backup: {
+    title: 'bash — python main.py backup',
+    lines: [
+      {t:0,   cls:'prompt', text:'user@netauto:~/network-automation$ '},
+      {t:0,   cls:'cmd', text:'python main.py backup\n'},
+      {t:200, cls:'info', text:'\n╔══════════════════════════════════════╗\n║  Network Automation Configuration    ║\n╚══════════════════════════════════════╝\n'},
+      {t:400, cls:'', text:'\n'},
+      {t:500, cls:'info', text:'[09:15:20] [INFO] Sesi dimulai | Command: backup\n'},
+      {t:600, cls:'info', text:'[09:15:20] [INFO] Inventory dimuat: 5 perangkat\n'},
+      {t:700, cls:'section-hdr', text:'──────────────────────────────────────────\n  BACKUP KONFIGURASI (5 Perangkat)\n──────────────────────────────────────────\n'},
+      {t:900, cls:'info', text:'[09:15:21] [INFO] [1/5] Memproses R1-Core...\n'},
+      {t:1000, cls:'info', text:'[09:15:21] [INFO] [R1-Core] Menghubungkan ke 192.168.1.1...\n'},
+      {t:1400, cls:'ok', text:'[09:15:22] [INFO] [R1-Core] ✓ Koneksi SSH berhasil\n'},
+      {t:1800, cls:'ok', text:'[09:15:23] [INFO] [R1-Core] ✓ Backup → backups/2025-01-15/R1-Core_091523.txt (1,823 bytes)\n'},
+      {t:2000, cls:'info', text:'[09:15:24] [INFO] [2/5] Memproses R2-Distribution...\n'},
+      {t:2200, cls:'ok', text:'[09:15:26] [INFO] [R2-Distribution] ✓ Backup tersimpan (1,456 bytes)\n'},
+      {t:2400, cls:'info', text:'[09:15:26] [INFO] [3/5] Memproses SW1-Access...\n'},
+      {t:2600, cls:'ok', text:'[09:15:28] [INFO] [SW1-Access] ✓ Backup tersimpan (1,205 bytes)\n'},
+      {t:2800, cls:'info', text:'[09:15:28] [INFO] [4/5] Memproses SW2-Access...\n'},
+      {t:3000, cls:'ok', text:'[09:15:30] [INFO] [SW2-Access] ✓ Backup tersimpan (1,198 bytes)\n'},
+      {t:3200, cls:'info', text:'[09:15:30] [INFO] [5/5] Memproses R3-Branch...\n'},
+      {t:3400, cls:'warn', text:'[09:15:31] [INFO] [R3-Branch] Menghubungkan ke 10.0.0.1...\n'},
+      {t:4200, cls:'err', text:'[09:15:41] [ERROR] [R3-Branch] ✗ Koneksi SSH gagal: NetmikoTimeoutException\n'},
+      {t:4400, cls:'ok', text:'\n[09:15:41] [INFO] Backup selesai: 4 berhasil, 1 gagal dari 5 perangkat\n'},
+      {t:4600, cls:'info', text:'\n  HASIL BACKUP:\n  DEVICE           | HOST          | STATUS  | SIZE\n  ─────────────────────────────────────────────────\n  R1-Core          | 192.168.1.1   | success | 1823\n  R2-Distribution  | 192.168.1.2   | success | 1456\n  SW1-Access       | 192.168.1.10  | success | 1205\n  SW2-Access       | 192.168.1.11  | success | 1198\n  R3-Branch        | 10.0.0.1      | failed  | 0\n'},
+      {t:4800, cls:'info', text:'\n  Log tersimpan: logs/automation_20250115_091520.log\n'},
+      {t:5000, cls:'prompt', text:'\nuser@netauto:~/network-automation$ '},
+    ]
+  },
+  status: {
+    title: 'bash — python main.py status',
+    lines: [
+      {t:0, cls:'prompt', text:'user@netauto:~/network-automation$ '},
+      {t:0, cls:'cmd', text:'python main.py status\n'},
+      {t:300, cls:'section-hdr', text:'\n──────────────────────────────────────────\n  PENGECEKAN STATUS PERANGKAT\n──────────────────────────────────────────\n'},
+      {t:500, cls:'info', text:'Mengecek R1-Core (192.168.1.1)...\n'},
+      {t:900, cls:'ok', text:'[R1-Core] ✓ Online\n'},
+      {t:1100, cls:'info', text:'Mengecek R2-Distribution (192.168.1.2)...\n'},
+      {t:1500, cls:'ok', text:'[R2-Distribution] ✓ Online\n'},
+      {t:1700, cls:'info', text:'Mengecek SW1-Access (192.168.1.10)...\n'},
+      {t:2100, cls:'ok', text:'[SW1-Access] ✓ Online\n'},
+      {t:2300, cls:'info', text:'Mengecek SW2-Access (192.168.1.11)...\n'},
+      {t:2700, cls:'ok', text:'[SW2-Access] ✓ Online\n'},
+      {t:2900, cls:'info', text:'Mengecek R3-Branch (10.0.0.1)...\n'},
+      {t:3800, cls:'err', text:'[R3-Branch] ✗ Offline — Timeout\n'},
+      {t:4000, cls:'info', text:'\n  STATUS PERANGKAT:\n  DEVICE           | HOST          | ROLE           | STATUS\n  ──────────────────────────────────────────────────────────\n  R1-Core          | 192.168.1.1   | core-router    | ✓ Online\n  R2-Distribution  | 192.168.1.2   | dist-router    | ✓ Online\n  SW1-Access       | 192.168.1.10  | access-switch  | ✓ Online\n  SW2-Access       | 192.168.1.11  | access-switch  | ✓ Online\n  R3-Branch        | 10.0.0.1      | branch-router  | ✗ Offline\n'},
+      {t:4200, cls:'prompt', text:'\nuser@netauto:~/network-automation$ '},
+    ]
+  },
+  push: {
+    title: 'bash — python main.py push --template ntp.txt',
+    lines: [
+      {t:0, cls:'prompt', text:'user@netauto:~/network-automation$ '},
+      {t:0, cls:'cmd', text:'python main.py push --template ntp.txt\n'},
+      {t:300, cls:'info', text:'\n[INFO] Template ntp.txt dimuat: 3 perintah\n'},
+      {t:400, cls:'info', text:'[INFO] Perintah yang akan dikirim:\n'},
+      {t:500, cls:'dim', text:'  > ntp server 1.1.1.1\n  > ntp server 8.8.8.8\n  > clock timezone WIB 7\n'},
+      {t:600, cls:'section-hdr', text:'\n──────────────────────────────────────────\n  PUSH KONFIGURASI MASSAL (5 Perangkat)\n──────────────────────────────────────────\n'},
+      {t:800, cls:'info', text:'[1/5] Mengirim ke R1-Core...\n'},
+      {t:1100, cls:'ok', text:'[R1-Core] ✓ Push konfigurasi (3 perintah) berhasil\n'},
+      {t:1300, cls:'info', text:'[2/5] Mengirim ke R2-Distribution...\n'},
+      {t:1600, cls:'ok', text:'[R2-Distribution] ✓ Push konfigurasi berhasil\n'},
+      {t:1800, cls:'info', text:'[3/5] Mengirim ke SW1-Access...\n'},
+      {t:2100, cls:'ok', text:'[SW1-Access] ✓ Push konfigurasi berhasil\n'},
+      {t:2300, cls:'info', text:'[4/5] Mengirim ke SW2-Access...\n'},
+      {t:2600, cls:'ok', text:'[SW2-Access] ✓ Push konfigurasi berhasil\n'},
+      {t:2800, cls:'info', text:'[5/5] Mengirim ke R3-Branch...\n'},
+      {t:3600, cls:'err', text:'[R3-Branch] ✗ Push konfigurasi gagal: Koneksi timeout\n'},
+      {t:3800, cls:'ok', text:'\n[INFO] Push selesai: 4 berhasil, 1 gagal\n'},
+      {t:4000, cls:'info', text:'  Laporan tersimpan: logs/push_report_20250115_091800.json\n'},
+      {t:4200, cls:'prompt', text:'\nuser@netauto:~/network-automation$ '},
+    ]
+  },
+  demo: {
+    title: 'bash — python demo.py',
+    lines: [
+      {t:0, cls:'prompt', text:'user@netauto:~/network-automation$ '},
+      {t:0, cls:'cmd', text:'python demo.py\n'},
+      {t:200, cls:'purple', text:'\n╔══════════════════════════════════════════════════════════════╗\n║  Network Automation Configuration System                     ║\n║  DEMO MODE (Simulasi - Tidak Perlu Perangkat Nyata)          ║\n╚══════════════════════════════════════════════════════════════╝\n'},
+      {t:400, cls:'info', text:'\n  Memulai demo sistem Network Automation...\n'},
+      {t:600, cls:'section-hdr', text:'\n══════════════════════════════════════════\n  DEMO: Backup Konfigurasi Multi-Device\n══════════════════════════════════════════\n'},
+      {t:800, cls:'info', text:'\n  [1/5] R1-Core (192.168.1.1)\n'},
+      {t:900, cls:'dim', text:'  → Membuka koneksi SSH... '},
+      {t:1200, cls:'ok', text:'OK\n'},
+      {t:1300, cls:'dim', text:'  → Autentikasi... '},
+      {t:1500, cls:'ok', text:'OK\n'},
+      {t:1600, cls:'dim', text:'  → Mengambil running-config... '},
+      {t:2000, cls:'ok', text:'OK\n'},
+      {t:2100, cls:'ok', text:'  ✓ Tersimpan: backups/demo/R1-Core_091523.txt (1823 bytes)\n'},
+      {t:2300, cls:'info', text:'\n  [2/5] R2-Distribution ...\n'},
+      {t:2700, cls:'ok', text:'  ✓ Tersimpan: backups/demo/R2-Distribution_091526.txt (1456 bytes)\n'},
+      {t:2900, cls:'info', text:'\n  [5/5] R3-Branch (10.0.0.1)\n'},
+      {t:3000, cls:'dim', text:'  → Membuka koneksi SSH... '},
+      {t:3800, cls:'err', text:'GAGAL\n  ✗ Error: NetmikoTimeoutException - Perangkat tidak merespons\n'},
+      {t:4000, cls:'ok', text:'\n──────────────────────\n  RINGKASAN BACKUP:\n  ✓ Berhasil : 4/5 perangkat\n  ✗ Gagal    : 1/5 perangkat\n'},
+      {t:4200, cls:'info', text:'\n  Demo selesai! Gunakan python main.py backup untuk perangkat nyata.\n'},
+      {t:4400, cls:'prompt', text:'\nuser@netauto:~/network-automation$ '},
+    ]
+  }
+};
+
+let currentDemo = null;
+
+function runDemo(name) {
+  if (currentDemo) return;
+  const demo = DEMOS[name];
+  if (!demo) return;
+
+  const btn = document.getElementById('btn-' + name);
+  const out = document.getElementById('terminal-output');
+  document.getElementById('terminal-title').textContent = demo.title;
+
+  btn.classList.add('running');
+  out.innerHTML = '';
+  currentDemo = name;
+
+  demo.lines.forEach(({t, cls, text}) => {
+    setTimeout(() => {
+      const span = document.createElement('span');
+      if (cls) span.className = cls;
+      span.textContent = text;
+      out.appendChild(span);
+      out.scrollTop = out.scrollHeight;
+
+      if (t === demo.lines[demo.lines.length - 1].t) {
+        setTimeout(() => {
+          btn.classList.remove('running');
+          currentDemo = null;
+        }, 200);
+      }
+    }, t);
+  });
+}
+</script>
+</body>
+</html>

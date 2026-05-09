@@ -1,0 +1,36 @@
+! Backup: R1-Core | 2026-05-07 13:04:45.329094
+
+Building configuration...
+
+Current configuration : 1823 bytes
+!
+version 15.6
+service timestamps debug datetime msec
+service timestamps log datetime msec
+!
+hostname R1-Core
+!
+enable secret 5 $1$mERr$9cMnWDEPOkYmGBqZWX8p0.
+!
+interface GigabitEthernet0/0
+ ip address 192.168.1.1 255.255.255.0
+ no shutdown
+!
+interface GigabitEthernet0/1
+ ip address 10.0.0.1 255.255.255.252
+ no shutdown
+!
+router ospf 1
+ router-id 1.1.1.1
+ network 192.168.1.0 0.0.0.255 area 0
+ network 10.0.0.0 0.0.0.3 area 0
+!
+ntp server 1.1.1.1
+ntp server 8.8.8.8
+!
+line con 0
+line vty 0 4
+ transport input ssh
+ login local
+!
+end
